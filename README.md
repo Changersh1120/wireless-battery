@@ -4,7 +4,7 @@
 
 ### Enhancements in this fork / 本分支改动
 
-- **MCHOSE G3 (SinoWealth `258A:0138`) 2.4 GHz driver** ([`mchose_g3_sinowealth.rs`](rust/src/drivers/mchose_g3_sinowealth.rs)): Native active read-only HID Feature Report `0x09` (`09 0C 07 00` link check + `09 0C 09 01` battery query) for the SinoWealth-based MCHOSE G3 2.4 GHz receiver, resilient across Windows sleep/wake.
+- **MCHOSE G3 (SinoWealth `258A:0138` / `258A:0136`) driver** ([`mchose_g3_sinowealth.rs`](rust/src/drivers/mchose_g3_sinowealth.rs)): Native checksummed HID Feature Report `0x09` (`09 0C 07 00` link check + `09 CS 09 01 01 SQ 01 00` battery query) for the 2.4 GHz receiver (`258A:0138`), plus wired USB cable charging detection (`258A:0136`, shown as `CHG ⚡`) and external-charger `0xFF` detection.
 - **MCHOSE G87 V2 (`3837:3033`) refresh fix** ([`mchose_glw.rs`](rust/src/drivers/mchose_glw.rs)): Lowered receiver query throttle from 10 min to 60 s, fixed stale-online reporting after failed queries, and wired manual **Refresh devices** / USB change to clear the throttle immediately.
 - **Ultra-compact 2-row stacked taskbar layout** ([`strip.rs`](rust/src/strip.rs)): Stacked icon (+ charging bolt) above percentage (`34px` per device, cutting horizontal taskbar width by >50%).
 - **Always-visible system tray icon** ([`taskbar.rs`](rust/src/taskbar.rs)): Keeps the tray icon permanently available alongside the taskbar strip to open the flyout anytime.
@@ -16,24 +16,18 @@
 
 Battery levels of your wireless headset, mouse, keyboard and controller, right on the Windows 10/11 taskbar.
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/cangoksoy)
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/cngksy)
-[![Latest release](https://badgen.net/github/tag/cngksy/wireless-battery?label=Release&color=2ea44f)](https://github.com/cngksy/wireless-battery/releases/latest)
-[![Downloads](https://badgen.net/github/assets-dl/cngksy/wireless-battery/total?label=Downloads&color=0a84ff)](https://github.com/cngksy/wireless-battery/releases)
-[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)](https://github.com/cngksy/wireless-battery/releases/latest)
-[![GitHub Stars](https://img.shields.io/github/stars/cngksy/wireless-battery?label=Star&logo=github&color=yellow)](https://github.com/cngksy/wireless-battery/stargazers)
-[![License](https://img.shields.io/github/license/cngksy/wireless-battery?label=License&color=lightgrey)](LICENSE)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-latest%20scan%20reports-394EFF?logo=virustotal&logoColor=white)](https://github.com/cngksy/wireless-battery/releases/latest)
-[![Report a device](https://img.shields.io/badge/Report-a%20device-2ea44f?logo=github)][device-report]
-[![Report a bug](https://img.shields.io/badge/Report-a%20bug-d73a49?logo=github)](https://github.com/cngksy/wireless-battery/issues/new?title=Bug%3A%20)
-[![Share on Reddit](https://img.shields.io/badge/Reddit-Share-FF4500?logo=reddit&logoColor=white)](https://www.reddit.com/submit?url=https%3A%2F%2Fgithub.com%2Fcngksy%2Fwireless-battery&title=Wireless%20Battery%20-%20see%20your%20wireless%20device%20batteries%20on%20the%20Windows%20taskbar)
+[![Latest release](https://badgen.net/github/tag/Changersh1120/wireless-battery?label=Release&color=2ea44f)](https://github.com/Changersh1120/wireless-battery/releases/latest)
+[![Downloads](https://badgen.net/github/assets-dl/Changersh1120/wireless-battery/total?label=Downloads&color=0a84ff)](https://github.com/Changersh1120/wireless-battery/releases)
+[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)](https://github.com/Changersh1120/wireless-battery/releases/latest)
+[![License](https://img.shields.io/github/license/Changersh1120/wireless-battery?label=License&color=lightgrey)](LICENSE)
 
-**Download:** https://github.com/cngksy/wireless-battery/releases/latest — `WirelessBattery-Setup.exe` (recommended) or `WirelessBattery-portable.zip`. No GitHub account needed.
+**Download (this fork):** https://github.com/Changersh1120/wireless-battery/releases/latest — `WirelessBattery-Setup.exe` (recommended) or `WirelessBattery-portable.zip`.
 
-- **Wireless Battery - Setup:** SHA-256 `5a61411115bd59b683a14fd70ab0d3c22e62dc8c38dce9fec2a9eeb4393fa234` — [VirusTotal report](https://www.virustotal.com/gui/file/5a61411115bd59b683a14fd70ab0d3c22e62dc8c38dce9fec2a9eeb4393fa234)
-- **Wireless Battery - Portable:** SHA-256 `44ac707724b5b5d853edd6f51cd19ff919ac180ee107911b4d6b4732e44a960a` — [VirusTotal report](https://www.virustotal.com/gui/file/44ac707724b5b5d853edd6f51cd19ff919ac180ee107911b4d6b4732e44a960a)
+- **WirelessBattery-Setup.exe:** SHA-256 `6d06d4a3797ff09b799d4b4f771ba69013a0c497954d6dc1495c512714cf89d2`
+- **WirelessBattery-portable.zip:** SHA-256 `e263cb2bc63874bb6026b1f6afc519641268d2148336ce807276b79e6f7cece9`
+- **WirelessBattery.exe:** SHA-256 `8eaa31b94ef6c8de7fb4c922080aaf114aea3c11a4d2866ccafd509a24d712e1`
 
-Latest changes: [v2.2.3 release notes](https://github.com/cngksy/wireless-battery/releases/tag/v2.2.3)
+*(Upstream project: [cngksy/wireless-battery](https://github.com/cngksy/wireless-battery))*
 
 **New in 2.2.3**
 

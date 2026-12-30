@@ -32,7 +32,13 @@ pub fn label(reading: &DeviceStatus) -> String {
 }
 
 pub fn cell_width(reading: &DeviceStatus, dpi: i32) -> i32 {
-    let extra = if reading.percent == 100 { 4 } else if reading.percent < 0 { 16 } else { 0 };
+    let extra = if reading.percent == 100 {
+        4
+    } else if reading.percent < 0 && reading.level_text.chars().count() > 4 {
+        16
+    } else {
+        0
+    };
     scaled(34 + extra, dpi)
 }
 
