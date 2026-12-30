@@ -1,4 +1,18 @@
-# Wireless Battery 2.2.3
+# Wireless Battery 2.2.3 (Changersh1120 Fork)
+
+> **Fork notice (GPL-3.0-or-later):** This repository is a modified fork of [`cngksy/wireless-battery`](https://github.com/cngksy/wireless-battery) (itself building on Rust/C++ readers from `ferloom/Wireless-Device-Battery-Monitor` and `krisgfx9/Wireless-Device-Battery-Monitor`). Original license, attribution, and source availability are preserved under [LICENSE](LICENSE).
+
+### Enhancements in this fork / 本分支改动
+
+- **MCHOSE G3 (SinoWealth `258A:0138`) 2.4 GHz driver** ([`mchose_g3_sinowealth.rs`](rust/src/drivers/mchose_g3_sinowealth.rs)): Native active read-only HID Feature Report `0x09` (`09 0C 07 00` link check + `09 0C 09 01` battery query) for the SinoWealth-based MCHOSE G3 2.4 GHz receiver, resilient across Windows sleep/wake.
+- **MCHOSE G87 V2 (`3837:3033`) refresh fix** ([`mchose_glw.rs`](rust/src/drivers/mchose_glw.rs)): Lowered receiver query throttle from 10 min to 60 s, fixed stale-online reporting after failed queries, and wired manual **Refresh devices** / USB change to clear the throttle immediately.
+- **Ultra-compact 2-row stacked taskbar layout** ([`strip.rs`](rust/src/strip.rs)): Stacked icon (+ charging bolt) above percentage (`34px` per device, cutting horizontal taskbar width by >50%).
+- **Always-visible system tray icon** ([`taskbar.rs`](rust/src/taskbar.rs)): Keeps the tray icon permanently available alongside the taskbar strip to open the flyout anytime.
+- **Auto-hide offline devices & lower-overhead polling** ([`preferences.rs`](rust/src/preferences.rs), [`compatible.rs`](rust/src/compatible.rs), [`taskbar.rs`](rust/src/taskbar.rs)): Defaults `show_offline` to `false` so disconnected/asleep devices immediately vacate taskbar space, reuses cached HID enumeration for 30 s periodic polls, and forces full hardware rescans on manual refresh or USB plug/unplug.
+- **Improved active-use runtime estimator** ([`estimate.rs`](rust/src/estimate.rs)): Splits battery history into continuous active discharging sessions (filtering out >75 min sleep/shutdown gaps and unflagged recharge jumps >+3%), cancels minor voltage rebound, and applies 7-day half-life exponential recency weighting.
+- **Fork-safe updater** ([`updater.rs`](rust/src/updater.rs)): Points update checks to `Changersh1120/wireless-battery` so upstream releases never overwrite custom drivers.
+
+---
 
 Battery levels of your wireless headset, mouse, keyboard and controller, right on the Windows 10/11 taskbar.
 

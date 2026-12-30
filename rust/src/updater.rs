@@ -6,7 +6,7 @@ use windows::Win32::Networking::WinHttp::*;
 use windows::Win32::Security::Cryptography::{BCRYPT_SHA256_ALG_HANDLE, BCryptHash};
 use windows::core::{HSTRING, PCWSTR};
 
-const REPO: &str = "cngksy/wireless-battery";
+const REPO: &str = "Changersh1120/wireless-battery";
 const INSTALLER: &str = "WirelessBattery-Setup.exe";
 const MANIFEST: &str = "SHA256.txt";
 const MAX_BODY: usize = 64 * 1024 * 1024;

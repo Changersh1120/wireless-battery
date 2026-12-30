@@ -30,7 +30,7 @@ pub const CMD_FUNC_CONFIG: u8 = 0x05;
 const PAYLOAD: usize = 8;
 const BATTERY: usize = 32;
 const READ_SIZE: u8 = 56;
-const ASK_EVERY: Duration = Duration::from_secs(10 * 60);
+const ASK_EVERY: Duration = Duration::from_secs(60);
 
 /// Read request (report id 0 first): `cmd`, `size` bytes at offset 0.
 pub fn request(cmd: u8, size: u8) -> [u8; 9] {
@@ -86,9 +86,16 @@ fn query(c: &HidColl) -> Option<(i32, bool)> {
 struct State {
     asked: Option<Instant>,
     last: Option<(i32, bool)>,
+    online: bool,
 }
 
-static STATE: Mutex<State> = Mutex::new(State { asked: None, last: None });
+static STATE: Mutex<State> = Mutex::new(State { asked: None, last: None, online: false });
+
+/// Forces the next poll to query the receiver immediately (manual refresh / USB change).
+pub fn reset_throttle() {
+    let mut st = STATE.lock().unwrap_or_else(|e| e.into_inner());
+    st.asked = None;
+}
 
 pub fn poll(ctx: &mut PollContext) {
     if ctx.is_claimed(VID, PID) {
@@ -100,15 +107,17 @@ pub fn poll(ctx: &mut PollContext) {
     let Some(first) = colls.first() else { return };
     let mut st = STATE.lock().unwrap_or_else(|e| e.into_inner());
     let ask = st.asked.is_none_or(|t| t.elapsed() >= ASK_EVERY);
-    let mut fresh = None;
     if ask {
         st.asked = Some(Instant::now());
-        fresh = colls.iter().find_map(query);
-        if fresh.is_some() {
-            st.last = fresh;
+        if let Some(fresh) = colls.iter().find_map(query) {
+            st.last = Some(fresh);
+            st.online = true;
+        } else {
+            st.online = false;
         }
     }
     let Some((level, charging)) = st.last else { return }; // never answered
+    let online = st.online;
     drop(st);
     let base = DeviceStatus {
         key: "mchose:3837:3033".into(),
@@ -119,8 +128,8 @@ pub fn poll(ctx: &mut PollContext) {
         grace_sec: 1800,
         ..Default::default()
     };
-    // Asked now and no answer: keyboard off, asleep or busy (the app keeps the last level dimmed).
-    let s = if ask && fresh.is_none() { DeviceStatus { connected: false, ..base } } else { DeviceStatus { percent: level, charging, ..base } };
+    // No answer on the latest query: keyboard off, asleep or busy (the app keeps the last level dimmed).
+    let s = if !online { DeviceStatus { connected: false, ..base } } else { DeviceStatus { percent: level, charging, ..base } };
     ctx.add(s, VID, PID);
 }
 

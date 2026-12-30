@@ -439,6 +439,7 @@ pub fn poll_hardware(ids: &[(u16, u16)]) -> Vec<DeviceStatus> {
     drivers::endgame_4k::poll(&mut ctx);
     drivers::mchose_glw::poll(&mut ctx);
     drivers::mchose_g3::poll(&mut ctx);
+    drivers::mchose_g3_sinowealth::poll(&mut ctx);
     drivers::ajazz_aj179::poll(&mut ctx);
     drivers::ajazz_8k::poll(&mut ctx);
     drivers::aula_hub::poll(&mut ctx);
@@ -550,6 +551,7 @@ pub fn invalidate_hid_cache() {
     let mut cache = HID_CACHE.lock().unwrap_or_else(|e| e.into_inner());
     *cache = None;
     crate::drivers::sdi::forget_containers();
+    crate::drivers::mchose_glw::reset_throttle();
 }
 
 /// Queries every supported device, enumerating them first. Blocking (a second or two); call from a
@@ -683,6 +685,7 @@ fn poll_with(colls: Vec<HidColl>) -> Vec<DeviceStatus> {
     drivers::endgame_4k::poll(&mut ctx);
     drivers::mchose_glw::poll(&mut ctx);
     drivers::mchose_g3::poll(&mut ctx);
+    drivers::mchose_g3_sinowealth::poll(&mut ctx);
     drivers::ajazz_aj179::poll(&mut ctx);
     drivers::ajazz_8k::poll(&mut ctx);
     drivers::aula_hub::poll(&mut ctx);

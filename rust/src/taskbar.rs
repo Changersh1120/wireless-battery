@@ -237,9 +237,9 @@ impl State {
         let (sender, receiver) = mpsc::channel();
         self.pending = Some(receiver);
         // Urgent follow-ups override this in `receive` after each plug/unplug pass.
-        self.next = Instant::now() + Duration::from_secs(60);
+        self.next = Instant::now() + Duration::from_secs(30);
         std::thread::spawn(move || {
-            let mut readings = crate::compatible::poll();
+            let mut readings = crate::compatible::poll_periodic();
             if let Some(pc) = support::pc_battery() { readings.push(pc); }
             let _ = sender.send(readings);
         });
@@ -307,7 +307,7 @@ impl State {
                         self.next = Instant::now() + Duration::from_millis(750);
                     } else {
                         self.presence_urgent = false;
-                        self.next = Instant::now() + Duration::from_secs(60);
+                        self.next = Instant::now() + Duration::from_secs(30);
                     }
                 }
                 true
@@ -992,7 +992,10 @@ fn open_flyout_at_with_side(anchor: POINT, cascade_open_right: Option<bool>) {
 
 fn handle_flyout_action(window: HWND, code: usize, extra: isize) {
     match code {
-        1 => STATE.with(|state| state.borrow_mut().as_mut().unwrap().poll()),
+        1 => {
+            device::invalidate_hid_cache();
+            STATE.with(|state| state.borrow_mut().as_mut().unwrap().poll());
+        }
         2 => {
             if let Some(message) = flyout::run_setup_wizard(window) {
                 notice(window, &message);
@@ -1209,10 +1212,10 @@ unsafe fn load_app_icon() -> HICON {
     crate::app_icon::load()
 }
 
-/// Show a notification-area icon when the taskbar strip is off; remove it when the strip is on.
+/// Keep a notification-area tray icon always visible so clicking it opens the flyout.
 unsafe fn sync_tray_icon(window: HWND) {
     unsafe {
-        let want = STATE.with(|state| !state.borrow().as_ref().unwrap().preferences.widget);
+        let want = true;
         let shown = TRAY_VISIBLE.get();
         if want == shown { return }
         if want {

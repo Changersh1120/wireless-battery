@@ -19,7 +19,15 @@ const LEGACY_IDS: &[(u16, u16)] = &[
 ];
 
 pub fn poll() -> Vec<DeviceStatus> {
-    let mut readings = device::poll_all_devices();
+    poll_with_rescan(true)
+}
+
+pub fn poll_periodic() -> Vec<DeviceStatus> {
+    poll_with_rescan(false)
+}
+
+fn poll_with_rescan(rescan: bool) -> Vec<DeviceStatus> {
+    let mut readings = device::poll_devices(rescan);
     // In-process G HUB (replaces WirelessBattery-Compat.exe --compat-scan).
     merge(&mut readings, drivers::ghub::poll_readings());
     collapse_duplicates(&mut readings);

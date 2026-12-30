@@ -107,7 +107,7 @@ impl Preferences {
             low_battery: if LOW_BATTERY_CHOICES.contains(&low) { low } else { 15 },
             startup,
             light,
-            show_offline: json["show_offline"].as_bool().unwrap_or(true),
+            show_offline: json["show_offline"].as_bool().unwrap_or(false),
             language,
             default_placement,
             placements,

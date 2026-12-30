@@ -32,8 +32,8 @@ pub fn label(reading: &DeviceStatus) -> String {
 }
 
 pub fn cell_width(reading: &DeviceStatus, dpi: i32) -> i32 {
-    let extra = if reading.percent == 100 { 6 } else if reading.percent < 0 { 26 } else { 0 };
-    scaled(66 + if reading.charging { 10 } else { 0 } + extra, dpi)
+    let extra = if reading.percent == 100 { 4 } else if reading.percent < 0 { 16 } else { 0 };
+    scaled(34 + extra, dpi)
 }
 
 /// Row height of one device on a vertical (left/right) taskbar: glyph on top, level below.
@@ -169,8 +169,8 @@ pub fn render(
         let result = if let Ok(bitmap) = CreateDIBSection(Some(memory), &info, DIB_RGB_COLORS, &mut data, None, 0) {
             let previous = SelectObject(memory, bitmap.into());
             let _ = PatBlt(memory, 0, 0, size.cx, size.cy, BLACKNESS);
-            let icon = ui_fonts::icons_quality(-scaled(16, dpi), ANTIALIASED_QUALITY);
-            let text = ui_fonts::ui_quality(-scaled(12, dpi), FW_NORMAL.0 as i32, ANTIALIASED_QUALITY);
+            let icon = ui_fonts::icons_quality(-scaled(13, dpi), ANTIALIASED_QUALITY);
+            let text = ui_fonts::ui_quality(-scaled(11, dpi), FW_NORMAL.0 as i32, ANTIALIASED_QUALITY);
             let previous_font = SelectObject(memory, icon.into());
             SetBkMode(memory, TRANSPARENT);
             // Coverage is taken from the blue channel after GDI draws; keep white ink and tint via premultiply.
@@ -194,7 +194,7 @@ pub fn render(
                 }
                 let phase = drag.map(|d| d.phase);
                 let offset = phase.map_or(0, |phase| if (phase as usize + index) % 2 == 0 { scaled(1, dpi) } else { -scaled(1, dpi) });
-                draw_device(memory, icon, text, reading, left, offset, size.cy, dpi);
+                draw_device(memory, icon, text, reading, left, width, offset, size.cy, dpi);
                 left += width;
                 boundaries.push((left as usize, color_for(reading, dark_glyphs)));
             }
@@ -211,7 +211,7 @@ pub fn render(
                     start = end;
                 }
                 row[start..].fill(0x0100_0000);
-                let tail = row.len().saturating_sub(scaled(4, dpi) as usize);
+                let tail = row.len().saturating_sub(scaled(1, dpi) as usize);
                 row[tail..].fill(0);
             }
 
@@ -262,8 +262,8 @@ fn render_vertical(window: HWND, size: SIZE, dpi: i32, readings: &[DeviceStatus]
         let result = if let Ok(bitmap) = CreateDIBSection(Some(memory), &info, DIB_RGB_COLORS, &mut data, None, 0) {
             let previous = SelectObject(memory, bitmap.into());
             let _ = PatBlt(memory, 0, 0, size.cx, size.cy, BLACKNESS);
-            let icon = ui_fonts::icons_quality(-scaled(16, dpi), ANTIALIASED_QUALITY);
-            let text = ui_fonts::ui_quality(-scaled(12, dpi), FW_NORMAL.0 as i32, ANTIALIASED_QUALITY);
+            let icon = ui_fonts::icons_quality(-scaled(13, dpi), ANTIALIASED_QUALITY);
+            let text = ui_fonts::ui_quality(-scaled(11, dpi), FW_NORMAL.0 as i32, ANTIALIASED_QUALITY);
             let previous_font = SelectObject(memory, icon.into());
             SetBkMode(memory, TRANSPARENT);
             SetTextColor(memory, COLORREF(0x00ff_ffff));
@@ -337,17 +337,20 @@ unsafe fn draw_device_vertical(hdc: HDC, icon: HFONT, text: HFONT, reading: &Dev
     }
 }
 
-unsafe fn draw_device(hdc: HDC, icon: HFONT, text: HFONT, reading: &DeviceStatus, left: i32, offset: i32, height: i32, dpi: i32) {
+unsafe fn draw_device(hdc: HDC, icon: HFONT, text: HFONT, reading: &DeviceStatus, left: i32, width: i32, offset: i32, height: i32, dpi: i32) {
     unsafe {
         let s = |value| scaled(value, dpi);
+        let top = (height - s(28)) / 2 + offset;
         let _ = SelectObject(hdc, icon.into());
         let mut glyph = [0; 2];
         let glyph = reading.kind.glyph().encode_utf16(&mut glyph);
-        let _ = TextOutW(hdc, left + s(3), (height - s(16)) / 2 + offset, glyph);
+        let group = if reading.charging { s(13) + s(2) + s(6) } else { s(13) };
+        let glyph_x = left + (width - group) / 2;
+        let _ = TextOutW(hdc, glyph_x, top, glyph);
         if reading.charging {
-            let bolt_x = left + s(23);
-            let bolt_y = (height - s(10)) / 2 + offset;
-            let points = [(3, 0), (0, 5), (3, 5), (1, 10), (7, 4), (4, 4), (6, 0)]
+            let bolt_x = glyph_x + s(15);
+            let bolt_y = top + s(2);
+            let points = [(3, 0), (0, 5), (2, 5), (1, 9), (6, 4), (4, 4), (5, 0)]
                 .map(|(x, y)| POINT { x: bolt_x + s(x), y: bolt_y + s(y) });
             let brush = SelectObject(hdc, GetStockObject(WHITE_BRUSH));
             let pen = SelectObject(hdc, GetStockObject(NULL_PEN));
@@ -357,8 +360,10 @@ unsafe fn draw_device(hdc: HDC, icon: HFONT, text: HFONT, reading: &DeviceStatus
         }
         let _ = SelectObject(hdc, text.into());
         let value: Vec<u16> = label(reading).encode_utf16().collect();
-        let label_x = if reading.charging { 33 } else { 23 };
-        let _ = TextOutW(hdc, left + s(label_x), (height - s(14)) / 2 + offset, &value);
+        let mut extent = SIZE::default();
+        let _ = GetTextExtentPoint32W(hdc, &value, &mut extent);
+        let text_x = left + ((width - extent.cx) / 2).max(0);
+        let _ = TextOutW(hdc, text_x, top + s(15), &value);
     }
 }
 
@@ -416,7 +421,7 @@ unsafe fn blit_floating_chip(
         SetBkMode(chip_dc, TRANSPARENT);
         SetTextColor(chip_dc, COLORREF(0x00ff_ffff));
         // Lift the glyph inside the chip so it reads as “picked up”.
-        draw_device(chip_dc, icon, text, reading, 0, -lift / 2, chip_h, dpi);
+        draw_device(chip_dc, icon, text, reading, 0, width, -lift / 2, chip_h, dpi);
         let _ = GdiFlush();
 
         let tint = color_for(reading, dark_glyphs);
@@ -488,7 +493,7 @@ mod tests {
         let width = cell_width(&reading, 96);
         reading.charging = true;
         assert_eq!(color(&reading), [111, 224, 140]);
-        assert_eq!(cell_width(&reading, 96), width + 10);
+        assert_eq!(cell_width(&reading, 96), width);
         assert_eq!(premultiplied(0, color(&reading)), 0x0100_0000);
     }
 

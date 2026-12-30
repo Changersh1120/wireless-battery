@@ -65,6 +65,7 @@ pub mod machenike;
 pub mod magegee;
 pub mod mchose;
 pub mod mchose_g3;
+pub mod mchose_g3_sinowealth;
 pub mod mchose_glw;
 pub mod mchose_modern;
 pub mod mchose_v9;
